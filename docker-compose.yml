@@ -1,0 +1,37 @@
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: careerhub-postgres
+    environment:
+      POSTGRES_DB: careerhub
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env or the environment}
+    ports:
+      - "5432:5432"
+    volumes:
+      - careerhub-data:/var/lib/postgresql/data
+
+  backend:
+    image: carrerhub-backend:latest
+    container_name: careerhub-backend
+    ports:
+      - "8088:8088"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/careerhub
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env or the environment}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env or the environment}
+    depends_on:
+      - postgres
+
+  frontend:
+    image: carrerhub-frontend:latest
+    container_name: careerhub-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  careerhub-data:
