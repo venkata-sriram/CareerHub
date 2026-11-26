@@ -39,9 +39,6 @@ public class JobService {
 
 		User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("Email NoT fOUnd"));
 
-		System.out.println("REQUEST = " + request);
-		System.out.println("COMPANY ID = " + request.getCompanyId());
-
 		job jobs = new job();
 
 		jobs.setTitle(request.getTitle());

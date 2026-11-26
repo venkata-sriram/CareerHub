@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
 
 import com.careerHub.dto.ApplicationRequest;
 import com.careerHub.dto.ApplicationResponse;
@@ -29,7 +30,7 @@ public class ApplicationController {
 	
 	
 	@PostMapping
-	public ApplicationResponse createApplication(@RequestBody ApplicationRequest request,Authentication authentication)
+	public ApplicationResponse createApplication(@Valid @RequestBody ApplicationRequest request,Authentication authentication)
 	{
 		String email  = authentication.getName();
 		return applicationService.createApplication(request,email);
@@ -52,7 +53,7 @@ public class ApplicationController {
 	}
 	
 	@PutMapping("/{applicationId}/status")
-	public ApplicationResponse updateApplicationStatus(@PathVariable Long applicationId ,@RequestBody ApplicationStatusRequest request,Authentication authentication)
+	public ApplicationResponse updateApplicationStatus(@PathVariable Long applicationId ,@Valid @RequestBody ApplicationStatusRequest request,Authentication authentication)
 	{
 		String email = authentication.getName();
 
@@ -60,9 +61,9 @@ public class ApplicationController {
 	}
 	
 	@GetMapping("/{id}")
-	public ApplicationResponse getApplicationById(@PathVariable Long id)
+	public ApplicationResponse getApplicationById(@PathVariable Long id, Authentication authentication)
 	{
-		return applicationService.getApplicationById(id);
+		return applicationService.getApplicationById(id, authentication.getName());
 	}
 	
 }

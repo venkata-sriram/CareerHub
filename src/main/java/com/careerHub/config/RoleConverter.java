@@ -2,6 +2,7 @@ package com.careerHub.config;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.core.GrantedAuthority;
@@ -15,9 +16,12 @@ public class RoleConverter implements Converter<Jwt,Collection<GrantedAuthority>
 	public Collection<GrantedAuthority> convert(Jwt jwt)
 	{
 		String role = jwt.getClaimAsString("role");
+		if (role == null || role.isBlank()) {
+			return List.of();
+		}
 		
 		return List.of(
-				new SimpleGrantedAuthority("ROLE_"+role)
+				new SimpleGrantedAuthority("ROLE_" + role.trim().toUpperCase(Locale.ROOT))
 				);
 	}
 }

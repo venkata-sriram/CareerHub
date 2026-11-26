@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
 
 import com.careerHub.dto.LoginRequest;
 import com.careerHub.dto.LoginResponse;
@@ -25,13 +26,13 @@ public class UserController {
 	
 	
 	@PostMapping 
-	public UserResponse createUser(@RequestBody UserRequest request)
+	public UserResponse createUser(@Valid @RequestBody UserRequest request)
 	{
 		return userService.createUser(request);
 	}
 	
 	@PostMapping("/login")
-	public LoginResponse login(@RequestBody LoginRequest request)
+	public LoginResponse login(@Valid @RequestBody LoginRequest request)
 	{
 		return userService.login(request);
 	}

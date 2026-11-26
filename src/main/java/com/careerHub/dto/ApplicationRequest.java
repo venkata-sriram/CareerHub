@@ -1,8 +1,12 @@
 package com.careerHub.dto;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
 public class ApplicationRequest {
 
-	
+	@NotNull
+	@Positive
 	private Long jobId;
 	
 	private String Status;

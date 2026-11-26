@@ -1,6 +1,5 @@
 HELP.md
 target/
-.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 
@@ -13,6 +12,18 @@ target/
 *.p12
 *.pfx
 *.jks
+*.dump
+*.bak
+*.log
+logs/
+node_modules/
+dist/
+application-local.properties
+application-local.yml
+application-secrets.properties
+application-secrets.yml
+.DS_Store
+Thumbs.db
 
 ### STS ###
 .apt_generated
@@ -33,7 +44,6 @@ docker-learning.code-workspace
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/
-/dist/
 /nbdist/
 /.nb-gradle/
 build/

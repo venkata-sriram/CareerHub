@@ -1,7 +1,10 @@
 package com.careerHub.service;
 
 import java.time.Instant;
+import java.util.Locale;
+import java.util.Set;
 
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -13,12 +16,14 @@ import com.careerHub.dto.LoginResponse;
 import com.careerHub.dto.UserRequest;
 import com.careerHub.dto.UserResponse;
 import com.careerHub.entity.User;
+import com.careerHub.exception.RegistrationRoleNotAllowedException;
+import com.careerHub.exception.UserAlreadyExistsException;
 import com.careerHub.repository.UserRepository;
 
 @Service
 public class UserService {
 
-	
+	private static final Set<String> PUBLIC_REGISTRATION_ROLES = Set.of("JOB_SEEKER", "EMPLOYER");
 	
 	private  final UserRepository userRepository;
 	private final PasswordEncoder passwordEncoder;
@@ -35,11 +40,22 @@ public class UserService {
 	
 	public UserResponse createUser(UserRequest request)
 	{
+		String role = request.getRole() == null
+				? ""
+				: request.getRole().trim().toUpperCase(Locale.ROOT);
+		if (!PUBLIC_REGISTRATION_ROLES.contains(role)) {
+			throw new RegistrationRoleNotAllowedException(
+					"Public registration is limited to job seekers and employers");
+		}
+		if (userRepository.existsByEmail(request.getEmail())) {
+			throw new UserAlreadyExistsException("An account with this email already exists");
+		}
+
 		User user = new User();
 		user.setEmail(request.getEmail());
 		user.setPassword(passwordEncoder.encode(request.getPassword()));
 		user.setName(request.getName());
-		user.setRole(request.getRole());
+		user.setRole(role);
 		
 		User savedUser = userRepository.save(user);
 		
@@ -50,11 +66,12 @@ public class UserService {
 	
 	public LoginResponse login(LoginRequest request)
 	{
-		User user  = userRepository.findByEmail(request.getEmail()).orElseThrow(()-> new RuntimeException("Invalid email or password"));
+		User user = userRepository.findByEmail(request.getEmail())
+				.orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
 		
 		if(!passwordEncoder.matches(request.getPassword(),user.getPassword()))
 		{
-			throw new RuntimeException("Invalid password");
+			throw new BadCredentialsException("Invalid email or password");
 		}
 		Instant now = Instant.now();
 		

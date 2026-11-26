@@ -98,14 +98,6 @@ public class ApplicationService {
 			
 		}
 	 
-	 public ApplicationResponse getApplicationById(Long id)
-	 {
-		 
-		 Application application  = applicationRepository.findById(id).orElseThrow(()-> new ApplicationNotFoundException("Application is not Found"));
-		 
-		 return applicationToResponse(application);
-	 }
-	 
 	 public ApplicationResponse updateApplicationStatus(Long applicationId, String status,String email)
 	 {
 		 User  employer = userRepository.findByEmail(email).orElseThrow(()-> new RuntimeException("Email Not FOUND"));
@@ -122,13 +114,23 @@ public class ApplicationService {
 		 }
 		 
 		 application.setStatus(status);
-		 System.out.println("STATUS RECEIVED = " + status);
-		 System.out.println("STATUS AFTER SET = " + application.getStatus());
-
-		 
 		 Application updateApplication = applicationRepository.save(application);
-		 System.out.println("STATUS AFTER SAVE = " + updateApplication.getStatus());
 		 
 		 return applicationToResponse(updateApplication);
+	 }
+
+	 public ApplicationResponse getApplicationById(Long id, String email)
+	 {
+		 Application application = applicationRepository.findById(id)
+				 .orElseThrow(() -> new ApplicationNotFoundException("Application is not Found"));
+		 User requester = userRepository.findByEmail(email)
+				 .orElseThrow(() -> new ApplicationNotFoundException("Application is not Found"));
+		 boolean isApplicant = application.getUser().getId().equals(requester.getId());
+		 boolean isCompanyOwner = application.getJob().getCompany().getOwner().getId()
+				 .equals(requester.getId());
+		 if (!isApplicant && !isCompanyOwner) {
+			 throw new CompanyNotOwnedException("You are not authorized to view this application");
+		 }
+		 return applicationToResponse(application);
 	 }
 }

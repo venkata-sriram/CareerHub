@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
 
 import com.careerHub.dto.CompanyRequest;
 import com.careerHub.dto.CompanyResponse;
@@ -31,7 +32,7 @@ public class CompanyController {
 	
 	
 	@PostMapping
-	public CompanyResponse createCompany(@RequestBody CompanyRequest companyRequest,Authentication authentication)
+	public CompanyResponse createCompany(@Valid @RequestBody CompanyRequest companyRequest,Authentication authentication)
 	{
 		String email = authentication.getName();
 	   return companyService.createCompany(companyRequest,email);
@@ -51,7 +52,7 @@ public class CompanyController {
 	}
 	
 	@PutMapping("/{id}")
-	public CompanyResponse updateCompany(@PathVariable Long id,@RequestBody CompanyRequest companyRequest)
+	public CompanyResponse updateCompany(@PathVariable Long id,@Valid @RequestBody CompanyRequest companyRequest)
 	{
 		return companyService.updateCompany(id,companyRequest);
 	}

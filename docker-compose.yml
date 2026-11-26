@@ -11,9 +11,15 @@ services:
       - "5432:5432"
     volumes:
       - careerhub-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d careerhub"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   backend:
-    image: carrerhub-backend:latest
+    build: .
+    image: careerhub-backend:latest
     container_name: careerhub-backend
     ports:
       - "8088:8088"
@@ -23,10 +29,15 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env or the environment}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env or the environment}
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
 
   frontend:
-    image: carrerhub-frontend:latest
+    build:
+      context: ./Frontend/CarrierHub-Frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8088}
+    image: careerhub-frontend:latest
     container_name: careerhub-frontend
     ports:
       - "3000:80"

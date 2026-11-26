@@ -1,0 +1,57 @@
+.navbar
+{
+  display:flex;
+  justify-content:space-between;
+  align-items: center;
+  padding :20px 50px;
+  background-color:#1f2937;
+}
+
+.logo
+{
+  color:white;
+  margin:0;
+}
+
+.nav-links
+{
+  display:flex;
+  gap:25px;
+}
+
+.nav-links a{
+
+  color:white;
+  text-decoration:none;
+  font-size: 16px;
+}
+
+.nav-links a:hover{
+  text-decoration:underline;
+}
+
+.hero-section
+{
+  text-align: center;
+  padding:100px 20px;
+
+}
+
+.hero-section h1{
+  font-size:48px;
+  margin-bottom: 15px;
+}
+
+.hero-section p
+{
+   font-size: 18px;
+   margin-bottom:30px;
+}
+
+.hero-section button{
+  padding:12px 25px;
+  font-size:16px;
+  cursor:pointer;
+}
+
+

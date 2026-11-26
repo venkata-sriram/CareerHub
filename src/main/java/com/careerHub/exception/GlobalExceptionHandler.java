@@ -4,6 +4,7 @@ package com.careerHub.exception;
 
 import java.time.Instant;
 
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -14,6 +15,25 @@ import com.careerHub.dto.ErrorResponse;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+	 @ExceptionHandler(RegistrationRoleNotAllowedException.class)
+	 public ResponseEntity<ErrorResponse> handleRegistrationRoleNotAllowed(
+			 RegistrationRoleNotAllowedException ex)
+	 {
+		 return error(HttpStatus.BAD_REQUEST, ex.getMessage());
+	 }
+
+	 @ExceptionHandler(UserAlreadyExistsException.class)
+	 public ResponseEntity<ErrorResponse> handleUserAlreadyExists(UserAlreadyExistsException ex)
+	 {
+		 return error(HttpStatus.CONFLICT, ex.getMessage());
+	 }
+
+	 @ExceptionHandler(BadCredentialsException.class)
+	 public ResponseEntity<ErrorResponse> handleBadCredentials(BadCredentialsException ex)
+	 {
+		 return error(HttpStatus.UNAUTHORIZED, ex.getMessage());
+	 }
 
 
 	 @ExceptionHandler(JobNotFoundException.class)
@@ -111,6 +131,15 @@ public class GlobalExceptionHandler {
 	     return ResponseEntity
 	             .status(HttpStatus.CONFLICT)
 	             .body(errorResponse);
+	 }
+
+	 private ResponseEntity<ErrorResponse> error(HttpStatus status, String message)
+	 {
+		 ErrorResponse errorResponse = new ErrorResponse();
+		 errorResponse.setStatus(status.value());
+		 errorResponse.setMessage(message);
+		 errorResponse.setTimestamp(Instant.now());
+		 return ResponseEntity.status(status).body(errorResponse);
 	 }
 	 
 }

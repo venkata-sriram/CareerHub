@@ -1,8 +1,10 @@
 package com.careerHub.dto;
 
+import jakarta.validation.constraints.NotBlank;
+
 public class ApplicationStatusRequest {
 
-	
+	@NotBlank
 	private  String status;
 
 	public String getStatus() {
